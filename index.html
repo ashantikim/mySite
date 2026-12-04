@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>어서오세요</title>
+  <meta name="description" content="이름을 입력하고 환영 인사를 받아보세요.">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background: radial-gradient(ellipse at top, #dcecfb, #f6f8fc 65%);
+      color: #152940;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 29rem);
+      padding: clamp(1.5rem, 6vw, 3rem);
+      border: 1px solid #dce5f0;
+      border-radius: 1.5rem;
+      background: #fff;
+      box-shadow: 0 1.25rem 3rem #173b6814;
+    }
+    h1 { margin: 0 0 1.5rem; font-size: 2.25rem; letter-spacing: -.06em; }
+    form { display: grid; gap: .75rem; }
+    label { font-weight: 650; }
+    input, button {
+      width: 100%;
+      min-height: 3rem;
+      border-radius: .75rem;
+      padding: .65rem .9rem;
+      font: inherit;
+    }
+    input { border: 1px solid #93a7bd; color: inherit; }
+    button { border: 0; background: #174b87; color: white; cursor: pointer; font-weight: 650; }
+    button:hover { background: #103b6e; }
+    :focus-visible { outline: 3px solid #2777c5; outline-offset: 3px; }
+    #greeting { margin: 0; overflow-wrap: anywhere; }
+    #greeting:not(:empty) {
+      margin-top: 1.25rem;
+      padding: .85rem 1rem;
+      border-radius: .75rem;
+      background: #eaf3ff;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>어서오세요</h1>
+    <form id="welcome-form">
+      <label for="visitor-name">이름</label>
+      <input id="visitor-name" type="text" autocomplete="name" placeholder="이름을 입력하세요" required>
+      <button type="submit">인사 받기</button>
+    </form>
+    <p id="greeting" role="status"></p>
+  </main>
+  <script>
+    const form = document.querySelector('#welcome-form');
+    const nameInput = document.querySelector('#visitor-name');
+    const greeting = document.querySelector('#greeting');
+
+    nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.setCustomValidity('이름을 입력하세요.');
+        nameInput.reportValidity();
+        return;
+      }
+      greeting.textContent = name + ' 님 어서오세요';
+    });
+  </script>
+</body>
+</html>
