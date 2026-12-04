@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  --cream: #f2f0eb;
+  --ceramic: #edebe9;
+  --green: #006241;
+  --accent: #00754a;
+  --house: #1e3932;
+  --uplift: #2b5148;
+  --mint: #d4e9e2;
+  --ink: rgba(0, 0, 0, .87);
+  --muted: #4b5752;
+  --line: #d4d9d4;
+  --card-shadow: 0 0 1px #0002, 0 2px 4px #0001;
+  --sans: Inter, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.55 var(--sans); letter-spacing: -.01em; }
+a { color: var(--green); text-underline-offset: .22em; }
+button, input, select { font: inherit; letter-spacing: inherit; }
+button, .button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: .55rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 50px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s, transform .2s;
+}
+button:hover, .button:hover { background: var(--green); }
+button:active, .button:active { transform: scale(.95); }
+button.secondary, .button.secondary { background: transparent; color: var(--green); }
+button.secondary:hover, .button.secondary:hover { background: var(--mint); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  button, .button { transition: none; }
+  button:active, .button:active { transform: none; }
+}
