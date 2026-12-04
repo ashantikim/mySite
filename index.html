@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>사하청년창업지원센터</title>
   <meta name="description" content="사하청년창업지원센터는 교육 및 컨설팅을 주사업으로 합니다.">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="theme.css">
   <style>
     .shell { width: min(100% - 2rem, 72rem); margin-inline: auto; }
-    .site-header { background: #fff; box-shadow: 0 1px 3px #0002, 0 2px 2px #0001; }
+    .site-header { background: var(--surface); box-shadow: 0 1px 3px #0002, 0 2px 2px #0001; }
     .site-header .shell {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: .5rem 1.5rem; padding-block: .65rem;
     }
-    .brand { color: var(--house); font-weight: 750; text-decoration: none; }
+    .brand { color: var(--green); font-weight: 750; text-decoration: none; }
     nav { display: flex; gap: .25rem 1.25rem; flex-wrap: wrap; }
     nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 650; }
     main { padding-block: clamp(1.5rem, 5vw, 3.5rem); }
@@ -27,11 +28,11 @@
     .hero p { margin: 1rem 0 1.5rem; color: var(--uplift); font-size: 1.2rem; }
     .hero img { display: block; width: 100%; height: 100%; min-height: 20rem; object-fit: cover; }
     .details { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(1rem, 3vw, 2rem); }
-    .panel { padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: 12px; background: white; box-shadow: var(--card-shadow); }
+    .panel { padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: 12px; background: var(--surface); box-shadow: var(--card-shadow); }
     .welcome { background: var(--house); color: #fff; }
-    .welcome button { background: #fff; border-color: #fff; color: var(--green); }
-    .welcome button:hover { background: var(--mint); }
-    .welcome :focus-visible { outline-color: var(--mint); }
+    .welcome button { background: #fff; border-color: #fff; color: #006241; }
+    .welcome button:hover { background: var(--on-house-muted); }
+    .welcome :focus-visible { outline-color: var(--on-house-muted); }
     h2 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 600; }
     dl { display: grid; gap: 1rem; margin: 0; }
     dt { color: var(--muted); }
@@ -40,7 +41,7 @@
     .form-row { display: flex; flex-wrap: wrap; gap: .6rem; }
     input { flex: 1 1 10rem; min-width: 0; min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .5rem; }
     #greeting { margin: 0; overflow-wrap: anywhere; }
-    #greeting:not(:empty) { margin-top: 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--mint); color: var(--house); font-weight: 700; }
+    #greeting:not(:empty) { margin-top: 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--mint); color: var(--ink); font-weight: 700; }
     footer { background: var(--ceramic); color: var(--uplift); padding-block: 1.25rem; }
     @media (max-width: 44rem) {
       .hero, .details { grid-template-columns: 1fr; }
@@ -56,6 +57,7 @@
         <a href="study.html">무역영어 1급 학습</a>
         <a href="career.html">2027 커리어 대시보드</a>
       </nav>
+      <button class="secondary" type="button" data-theme-toggle hidden>다크 모드로 전환</button>
     </div>
   </header>
   <main class="shell">
