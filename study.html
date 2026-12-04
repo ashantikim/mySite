@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>무역영어 1급 학습 | 사하청년창업지원센터</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1f6fb; color: #152940; font: 1rem/1.55 system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 58rem); margin: 2rem auto 3rem; }
+    header, section { padding: clamp(1rem, 4vw, 2rem); border-radius: 1rem; }
+    header { background: #153858; color: #fff; }
+    header a { color: #d5e7fa; text-underline-offset: .2em; }
+    h1 { margin: .65rem 0 0; font-size: clamp(1.75rem, 5vw, 2.75rem); }
+    header p { margin: .25rem 0 0; }
+    section { margin-top: 1rem; border: 1px solid #dce5f0; background: #fff; }
+    h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+    p { margin: .5rem 0; }
+    .summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+    .total { font-size: 1.3rem; }
+    #completed-count { font-size: 2.3rem; color: #174b87; }
+    progress { width: 100%; accent-color: #174b87; }
+    form { display: grid; gap: .85rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    label { display: grid; gap: .3rem; font-weight: 650; min-width: 0; }
+    label span { font-weight: 400; font-size: .9rem; }
+    input, button { font: inherit; border-radius: .6rem; padding: .55rem .7rem; min-height: 2.75rem; }
+    input { width: 100%; min-width: 0; border: 1px solid #93a7bd; color: inherit; }
+    button { border: 1px solid #174b87; background: #174b87; color: #fff; font-weight: 650; cursor: pointer; }
+    button:hover { background: #103b6e; }
+    button.secondary { background: #eaf3ff; color: #174b87; }
+    button.secondary:hover { background: #d5e7fa; }
+    :focus-visible { outline: 3px solid #2777c5; outline-offset: 3px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: .65rem; padding: .6rem 0; overflow-wrap: anywhere; }
+    li + li { border-top: 1px solid #dce5f0; }
+    li button { flex-shrink: 0; }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+    #status { color: #174b87; font-weight: 650; }
+    @media (max-width: 35rem) { .summary, .fields { grid-template-columns: 1fr; } .summary { gap: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="index.html">센터 홈페이지</a>
+      <h1>무역영어 1급 학습</h1>
+      <p>4주 동안 기출문제 10회분 풀기</p>
+    </header>
+
+    <div class="summary">
+      <section aria-labelledby="progress-title">
+        <h2 id="progress-title">완료한 기출 회차</h2>
+        <p class="total"><strong id="completed-count">0</strong> / 10회</p>
+        <progress id="progress" aria-labelledby="progress-title" value="0" max="10"></progress>
+        <p id="goal-period">학습 시작일을 등록해 주세요.</p>
+      </section>
+      <section aria-labelledby="review-title">
+        <h2 id="review-title">오늘 복습할 문제</h2>
+        <p id="review-empty">복습할 문제가 없습니다.</p>
+        <ul id="review-list"></ul>
+      </section>
+    </div>
+
+    <p id="status" role="status"></p>
+
+    <section aria-labelledby="goal-title">
+      <h2 id="goal-title">학습 목표</h2>
+      <form id="goal-form">
+        <label>학습 시작일 <input id="goal-start" type="date" required></label>
+        <div class="actions"><button type="submit">목표 저장</button></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="record-title">
+      <h2 id="record-title">기출 풀이 기록</h2>
+      <form id="record-form">
+        <div class="fields">
+          <label>학습 날짜 <input id="study-date" type="date" required></label>
+          <label>기출 회차 <input id="exam" placeholder="예: 2025년 1회" required></label>
+          <label>틀린 문제 번호 <span>쉼표로 구분하세요.</span><input id="questions" placeholder="예: 3, 12, 25"></label>
+          <label>복습 예정일 <span>틀린 문제가 있으면 입력하세요.</span><input id="review-date" type="date"></label>
+        </div>
+        <div class="actions">
+          <button id="record-submit" type="submit">기록 추가</button>
+          <button id="cancel-edit" class="secondary" type="button" hidden>수정 취소</button>
+        </div>
+        <p id="record-status" role="status"></p>
+      </form>
+      <p id="records-empty">아직 등록된 기록이 없습니다.</p>
+      <ul id="record-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = 'saha-trade-english-v1';
+    const $ = (id) => document.getElementById(id);
+    const goalStart = $('goal-start');
+    const studyDate = $('study-date');
+    const exam = $('exam');
+    const questions = $('questions');
+    const reviewDate = $('review-date');
+    let state = { goalStart: '', records: [] };
+    let editingId = null;
+
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) state = JSON.parse(saved);
+    } catch {
+      $('status').textContent = '저장된 학습 데이터를 불러올 수 없습니다.';
+    }
+
+    function dateKey(date) {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return date.getFullYear() + '-' + month + '-' + day;
+    }
+
+    function goalEnd(start) {
+      const end = new Date(start + 'T12:00:00');
+      end.setDate(end.getDate() + 27);
+      return dateKey(end);
+    }
+
+    function save(nextState, statusId, message) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextState));
+      } catch {
+        $(statusId).textContent = '저장할 수 없습니다. 브라우저 저장 공간 설정을 확인해 주세요.';
+        return false;
+      }
+      state = nextState;
+      render();
+      $(statusId).textContent = message;
+      return true;
+    }
+
+    function appendItem(list, label, buttonLabel, action) {
+      const item = document.createElement('li');
+      const text = document.createElement('span');
+      text.textContent = label;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = buttonLabel;
+      button.setAttribute('aria-label', label + ' ' + buttonLabel);
+      button.addEventListener('click', action);
+      item.append(text, button);
+      list.append(item);
+    }
+
+    function render() {
+      const start = state.goalStart;
+      const end = start ? goalEnd(start) : '';
+      $('goal-period').textContent = start
+        ? start + ' ~ ' + end
+        : '학습 시작일을 등록해 주세요.';
+
+      const counted = state.records.filter((record) => !start ||
+        (record.studyDate >= start && record.studyDate <= end));
+      const completed = new Set(counted.map((record) => record.exam.replace(/\s+/g, '').toLowerCase())).size;
+      $('completed-count').textContent = completed;
+      $('progress').value = Math.min(completed, 10);
+
+      const today = dateKey(new Date());
+      const reviewList = $('review-list');
+      const recordList = $('record-list');
+      reviewList.replaceChildren();
+      recordList.replaceChildren();
+
+      const dueRecords = state.records.filter((record) =>
+        record.reviewDate && record.reviewDate <= today
+      ).sort((a, b) => a.reviewDate.localeCompare(b.reviewDate));
+      let hasReviews = false;
+      for (const record of dueRecords) {
+        for (const question of record.questions) {
+          if (record.reviewed.includes(question)) continue;
+          hasReviews = true;
+          appendItem(reviewList, record.exam + ' · ' + question + '번 · ' + record.reviewDate, '복습 완료', () => {
+            const records = state.records.map((entry) => entry.id === record.id
+              ? { ...entry, reviewed: [...entry.reviewed, question] }
+              : entry);
+            if (save({ ...state, records }, 'status', record.exam + ' ' + question + '번 복습을 완료했습니다.')) {
+              (reviewList.querySelector('button') || $('review-title')).focus();
+            }
+          });
+        }
+      }
+      $('review-empty').hidden = hasReviews;
+
+      const sorted = [...state.records].sort((a, b) => b.studyDate.localeCompare(a.studyDate));
+      for (const record of sorted) {
+        const review = record.reviewDate ? ' · 복습 예정 ' + record.reviewDate : '';
+        const wrong = record.questions.length ? ' · 오답 ' + record.questions.join(', ') + '번' : ' · 오답 없음';
+        appendItem(recordList, record.studyDate + ' · ' + record.exam + wrong + review, '수정', () => editRecord(record));
+      }
+      $('records-empty').hidden = sorted.length > 0;
+    }
+
+    function resetRecordForm() {
+      editingId = null;
+      $('record-form').reset();
+      studyDate.value = dateKey(new Date());
+      $('record-submit').textContent = '기록 추가';
+      $('cancel-edit').hidden = true;
+    }
+
+    function editRecord(record) {
+      editingId = record.id;
+      studyDate.value = record.studyDate;
+      exam.value = record.exam;
+      questions.value = record.questions.join(', ');
+      reviewDate.value = record.reviewDate;
+      $('record-submit').textContent = '수정 저장';
+      $('cancel-edit').hidden = false;
+      $('record-status').textContent = '';
+      exam.focus();
+    }
+
+    $('review-title').tabIndex = -1;
+    goalStart.value = state.goalStart;
+    resetRecordForm();
+    render();
+    window.addEventListener('focus', render);
+
+    $('goal-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      save({ ...state, goalStart: goalStart.value }, 'status', '학습 목표를 저장했습니다.');
+    });
+
+    $('cancel-edit').addEventListener('click', () => {
+      resetRecordForm();
+      $('record-status').textContent = '';
+      exam.focus();
+    });
+
+    $('record-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const examName = exam.value.trim();
+      if (!examName) {
+        $('record-status').textContent = '기출 회차를 입력해 주세요.';
+        exam.focus();
+        return;
+      }
+
+      const entries = questions.value.trim().split(/[\s,]+/).filter(Boolean);
+      if (entries.some((entry) => !/^\d+$/.test(entry) || !Number.isSafeInteger(Number(entry)) || Number(entry) < 1)) {
+        $('record-status').textContent = '틀린 문제 번호는 양의 정수로 입력해 주세요.';
+        questions.focus();
+        return;
+      }
+      const wrong = [...new Set(entries.map(Number))];
+      if (wrong.length && !reviewDate.value) {
+        $('record-status').textContent = '복습 예정일을 입력해 주세요.';
+        reviewDate.focus();
+        return;
+      }
+
+      const previous = state.records.find((record) => record.id === editingId);
+      const record = {
+        id: previous?.id ?? Math.max(0, ...state.records.map((entry) => entry.id)) + 1,
+        studyDate: studyDate.value,
+        exam: examName,
+        questions: wrong,
+        reviewDate: wrong.length ? reviewDate.value : '',
+        reviewed: previous?.exam === examName ? previous.reviewed.filter((question) => wrong.includes(question)) : []
+      };
+      const records = previous
+        ? state.records.map((entry) => entry.id === record.id ? record : entry)
+        : [...state.records, record];
+      if (save({ ...state, records }, 'record-status', previous ? '학습 기록을 수정했습니다.' : '학습 기록을 추가했습니다.')) {
+        resetRecordForm();
+      }
+    });
+  </script>
+</body>
+</html>
