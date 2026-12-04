@@ -27,7 +27,12 @@
     input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin: .2rem 0 0; accent-color: var(--highlight); }
     form, .field { display: grid; gap: .55rem; }
     .field { align-content: start; font-weight: 650; }
-    .check { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .65rem; margin-top: .65rem; }
+    #plan-form { margin-top: 1rem; }
+    .task { min-inline-size: 0; margin: .8rem 0 0; padding: .7rem 0 0; border: 0; border-top: 1px solid var(--line); }
+    .task legend { padding: 0; font-weight: 600; }
+    .task-options { display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
+    .check { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; cursor: pointer; }
+    .check input { margin: 0; }
     .muted { color: var(--muted); }
     #job-list { margin-top: .85rem; }
     #plan-status, #job-status { color: var(--highlight); font-weight: 650; }
@@ -51,21 +56,23 @@
     </header>
 
     <section id="action-plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">시기별 액션플랜</h2>
-      <label class="field" for="career-stage">
-        4월 이후 계획
-        <select id="career-stage">
-          <option value="search">구직 중</option>
-          <option value="employed">입사 후</option>
-        </select>
-      </label>
-      <p class="muted" id="plan-note"></p>
+      <h2 id="plan-title">2027년 1분기 액션플랜</h2>
+      <p class="muted">각 과제에서 예정, 진행, 완료 중 하나를 선택하세요.</p>
       <div class="progress">
         <label id="progress-label" for="plan-progress">전체 진행률</label>
         <progress id="plan-progress" value="0" max="1"></progress>
+        <p class="muted" id="plan-breakdown"></p>
       </div>
-      <p id="plan-status" role="status"></p>
       <div class="grid" id="plan-list"></div>
+      <form id="plan-form" aria-labelledby="add-plan-title">
+        <h3 id="add-plan-title">액션플랜 추가</h3>
+        <div class="grid">
+          <label class="field">시기<select id="plan-period" required></select></label>
+          <label class="field">실행 과제<input id="plan-task" required></label>
+        </div>
+        <div class="actions"><button type="submit">과제 추가</button></div>
+      </form>
+      <p id="plan-status" role="status"></p>
     </section>
 
     <section id="saved-jobs" aria-labelledby="jobs-title">
@@ -88,7 +95,7 @@
   </main>
 
   <script>
-    const earlyPlan = [
+    const quarterPlan = [
       ['jan-1', '1월 1주 · 경력 근거 정리', [
         '경력 사실표 1장과 공고 선별 기준 초안을 작성한다.',
         'FTA 적용 경험을 정리하고 품목, 적용 범위, 수치를 확인한다.'
@@ -114,24 +121,13 @@
         '3월 31일 입사 확정 여부와 다음 일정을 기록한다. 미확정이면 4월 우선 행동을 정한다.'
       ]]
     ];
-    const laterPlan = [
-      ['4월', '공고 탐색, 서류, 면접 중 먼저 개선할 단계를 골라 구직 점검표에 적는다.', '업무 절차, 마감, 확인 담당자를 파악해 업무 안내 메모를 만든다.'],
-      ['5월', '서류 또는 답변을 수정해 다음 지원에 적용한다.', '반복 업무의 순서를 업무 절차 메모에 적는다.'],
-      ['6월', '수정 후 응답을 점검하고 다음 확인 사항을 적는다.', '업무 피드백을 반영하고 바꾼 내용과 다음 확인 사항을 적는다.'],
-      ['7월', '공고, 서류, 면접 중 막힌 단계 하나와 근거를 확인한다.', '누락하기 쉬운 업무 하나와 개선 근거를 기록한다.'],
-      ['8월', '검색 범위, 서류, 답변 중 하나를 조정해 실제 지원에 적용한다.', '업무 확인 목록을 실제 업무에 한 번 이상 적용한다.'],
-      ['9월', '공고 적합도와 전형 반응을 확인해 유지하거나 수정할 항목을 적는다.', '확인 목록 적용 결과와 피드백을 기록한다.'],
-      ['10월', '반복 면접 질문과 요구 역량을 정리한다.', '본인의 업무 행동과 결과가 드러나는 사례를 남긴다.'],
-      ['11월', '공고와 전형 기록을 검토하고 집중할 직무를 정한다.', '실제 근무조건을 검토하고 유지할 조건과 조정할 조건을 적는다.']
-    ];
-
+    const statusLabels = { planned: '예정', active: '진행', done: '완료' };
     const key = 'saha-career-2027-v1';
     const get = (id) => document.getElementById(id);
-    const stage = get('career-stage');
-    let state = { stage: 'search', completed: [], jobs: [] };
+    let state = { completed: [], taskStatuses: {}, addedTasks: [], jobs: [] };
     try {
       const stored = localStorage.getItem(key);
-      if (stored) state = JSON.parse(stored);
+      if (stored) state = { ...state, ...JSON.parse(stored) };
     } catch {
       get('plan-status').textContent = '저장 데이터를 불러올 수 없습니다.';
     }
@@ -155,50 +151,61 @@
       return node;
     }
 
-    function currentPlan() {
-      const employed = state.stage === 'employed';
+    function tasksFor(period, defaults) {
       return [
-        ...earlyPlan,
-        ...laterPlan.map(([month, search, hired], index) =>
-          [state.stage + '-' + index, employed ? '입사 후 · ' + (index + 1) + '단계' : month, [employed ? hired : search]]),
-        ['dec', '12월 · 성과와 다음 목표', ['입사·지원 결과와 새 경험을 돌아보고 달성 근거와 다음 행동을 기록한다.']]
+        ...defaults.map((text, index) => ({ id: period + '-' + index, text })),
+        ...state.addedTasks.filter((task) => task.period === period)
       ];
     }
 
+    function taskStatus(id) {
+      return state.taskStatuses[id] ?? (state.completed.includes(id) ? 'done' : 'planned');
+    }
+
     function renderProgress() {
-      const ids = currentPlan().flatMap(([id, , tasks]) => tasks.map((_, index) => id + '-' + index));
-      const done = ids.filter((id) => state.completed.includes(id)).length;
-      get('progress-label').textContent = '전체 진행률 ' + done + ' / ' + ids.length + '개 완료';
-      get('plan-progress').max = ids.length;
-      get('plan-progress').value = done;
+      const counts = { planned: 0, active: 0, done: 0 };
+      const tasks = quarterPlan.flatMap(([period, , defaults]) => tasksFor(period, defaults));
+      for (const { id } of tasks) counts[taskStatus(id)]++;
+      get('progress-label').textContent = '전체 진행률 ' + counts.done + ' / ' + tasks.length + '개 완료';
+      get('plan-breakdown').textContent = '예정 ' + counts.planned + '개 · 진행 ' + counts.active + '개';
+      get('plan-progress').max = tasks.length;
+      get('plan-progress').value = counts.done;
     }
 
     function renderPlan() {
-      stage.value = state.stage;
-      get('plan-note').textContent = state.stage === 'employed'
-        ? '실제 입사일부터 초기 적응 과제를 순서대로 진행하세요.'
-        : '1월은 주 7~8시간을 계획하고, 구직 준비는 주 10시간 이내에서 조정하세요.';
       const list = get('plan-list');
       list.replaceChildren();
-      for (const [id, title, tasks] of currentPlan()) {
+      for (const [period, title, defaults] of quarterPlan) {
         const card = element('article', '', 'card');
         card.append(element('h3', title));
-        tasks.forEach((task, index) => {
-          const taskId = id + '-' + index;
-          const label = element('label', '', 'check');
-          const checkbox = element('input');
-          checkbox.type = 'checkbox';
-          checkbox.checked = state.completed.includes(taskId);
-          checkbox.addEventListener('change', () => {
-            const completed = checkbox.checked
-              ? [...state.completed, taskId]
-              : state.completed.filter((value) => value !== taskId);
-            if (save({ ...state, completed }, 'plan-status', '진행 상태를 저장했습니다.')) renderProgress();
-            else checkbox.checked = state.completed.includes(taskId);
-          });
-          label.append(checkbox, element('span', task));
-          card.append(label);
-        });
+
+        for (const { id, text } of tasksFor(period, defaults)) {
+          const task = element('fieldset', '', 'task');
+          task.append(element('legend', text));
+          const options = element('div', '', 'task-options');
+          const checkboxes = {};
+          for (const [value, caption] of Object.entries(statusLabels)) {
+            const label = element('label', '', 'check');
+            const checkbox = element('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = taskStatus(id) === value;
+            checkboxes[value] = checkbox;
+
+            checkbox.addEventListener('change', () => {
+              if (checkbox.checked) {
+                const taskStatuses = { ...state.taskStatuses, [id]: value };
+                if (save({ ...state, taskStatuses }, 'plan-status', '진행 상태를 저장했습니다.')) renderProgress();
+              }
+              for (const [status, input] of Object.entries(checkboxes)) {
+                input.checked = taskStatus(id) === status;
+              }
+            });
+            label.append(checkbox, element('span', caption));
+            options.append(label);
+          }
+          task.append(options);
+          card.append(task);
+        }
         list.append(card);
       }
       renderProgress();
@@ -246,9 +253,30 @@
       }
     }
 
-    stage.addEventListener('change', () => {
-      save({ ...state, stage: stage.value }, 'plan-status', '계획을 저장했습니다.');
-      renderPlan();
+    const planPeriod = get('plan-period');
+    const planTask = get('plan-task');
+    for (const [period, title] of quarterPlan) {
+      const option = element('option', title);
+      option.value = period;
+      planPeriod.append(option);
+    }
+
+    get('plan-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = planTask.value.trim();
+      if (!text) {
+        get('plan-status').textContent = '실행 과제를 입력해 주세요.';
+        planTask.focus();
+        return;
+      }
+
+      const id = 'custom-' + (state.addedTasks.length + 1);
+      const addedTasks = [...state.addedTasks, { id, period: planPeriod.value, text }];
+      if (save({ ...state, addedTasks }, 'plan-status', '액션플랜을 추가했습니다.')) {
+        planTask.value = '';
+        renderPlan();
+        planTask.focus();
+      }
     });
 
     const form = get('job-form');
