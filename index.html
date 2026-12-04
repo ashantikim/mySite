@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>사하청년창업지원센터</title>
-  <meta name="description" content="사하청년창업지원센터는 교육 및 컨설팅을 주사업으로 합니다.">
+  <title>모두의 커리어업 센터</title>
+  <meta name="description" content="모두의 커리어업 센터는 교육 및 컨설팅을 주사업으로 합니다.">
   <script src="theme.js"></script>
   <link rel="stylesheet" href="theme.css">
   <style>
@@ -37,6 +37,8 @@
     dl { display: grid; gap: 1rem; margin: 0; }
     dt { color: var(--muted); }
     dd { margin: .1rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+    .directions { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .directions h3 { margin: 0 0 .6rem; font-size: 1rem; }
     form { display: grid; gap: .6rem; }
     .form-row { display: flex; flex-wrap: wrap; gap: .6rem; }
     input { flex: 1 1 10rem; min-width: 0; min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .5rem; }
@@ -52,7 +54,7 @@
 <body>
   <header class="site-header">
     <div class="shell">
-      <a class="brand" href="index.html">사하청년창업지원센터</a>
+      <a class="brand" href="index.html">모두의 커리어업 센터</a>
       <nav aria-label="세부 메뉴">
         <a href="study.html">무역영어 1급 학습</a>
         <a href="career.html">2027 커리어 대시보드</a>
@@ -63,7 +65,7 @@
   <main class="shell">
     <section class="hero">
       <div class="hero-copy">
-        <h1><span>사하청년</span><span>창업지원센터</span></h1>
+        <h1><span>모두의</span> <span>커리어업 센터</span></h1>
         <p>교육 및 컨설팅</p>
         <a class="button" href="mailto:kimhj@saha.com">이메일 문의</a>
       </div>
@@ -82,9 +84,13 @@
             <dd><a href="mailto:kimhj@saha.com">kimhj@saha.com</a></dd>
           </div>
         </dl>
+        <div class="directions">
+          <h3>오시는 길</h3>
+          <a class="button secondary" href="https://naver.me/5fIKxses" target="_blank" rel="noopener">네이버 지도에서 보기 (새 탭)</a>
+        </div>
       </section>
       <section class="panel welcome" aria-labelledby="welcome-title">
-        <h2 id="welcome-title">어서오세요</h2>
+        <h2 id="welcome-title">반갑습니다</h2>
         <form id="welcome-form">
           <label for="visitor-name">이름</label>
           <div class="form-row">
@@ -96,7 +102,7 @@
       </section>
     </div>
   </main>
-  <footer><div class="shell">사하청년창업지원센터</div></footer>
+  <footer><div class="shell">모두의 커리어업 센터</div></footer>
   <script>
     const form = document.querySelector('#welcome-form');
     const nameInput = document.querySelector('#visitor-name');
@@ -112,7 +118,7 @@
         nameInput.reportValidity();
         return;
       }
-      greeting.textContent = name + ' 님 어서오세요';
+      greeting.textContent = name + ' 님 반갑습니다';
     });
   </script>
 </body>
